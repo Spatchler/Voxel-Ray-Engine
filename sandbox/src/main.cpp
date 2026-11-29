@@ -92,7 +92,7 @@ int main(int argc, char* argv[]) {
     // Input - controls
     float cameraSpeed = 40.f * deltaTime;
     if (window.getKeyGLFW(GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-      cameraSpeed *= 2.f;
+      cameraSpeed *= model.getSize() / 128.f;
     if (window.getKeyGLFW(GLFW_KEY_SPACE) == GLFW_PRESS)
       camera.mPos.y += cameraSpeed;
     if (window.getKeyGLFW(GLFW_KEY_W) == GLFW_PRESS)
