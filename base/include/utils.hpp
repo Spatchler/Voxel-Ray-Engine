@@ -39,16 +39,22 @@ namespace RTVE {
 #endif
   }
 
-  static const std::filesystem::path exePath = getExePath();
 
   class Path {
   public:
-    Path(std::filesystem::path pPath, bool pRelativeToExe = true) {
+    Path(const std::filesystem::path& pPath, bool pRelativeToExe = true) {
       if (pRelativeToExe) {
-        mPath = exePath;
+        mPath = sExePath;
         mPath /= pPath;
       }
       else mPath = pPath;
+    }
+    Path(std::filesystem::path&& pPath, bool pRelativeToExe = true) {
+      if (pRelativeToExe) {
+        mPath = sExePath;
+        mPath /= std::move(pPath);
+      }
+      else mPath = std::move(pPath);
     }
 
     std::string string() {
@@ -60,6 +66,7 @@ namespace RTVE {
     }
 
     std::filesystem::path mPath;
+    inline static const std::filesystem::path sExePath {getExePath()};
   private:
   };
 }
