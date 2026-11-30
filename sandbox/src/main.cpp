@@ -74,6 +74,9 @@ int main(int argc, char* argv[]) {
   };
   // camera.updateViewportSize(window.getSize());
 
+  const float defaultSpeed = model.getSize() / 128.f * 80.f;
+  const float boostSpeedMultiplier = 4.f;
+
   float deltaTime, lastFrame, lastTimeFPSPrinted = 0.f;
   uint frames = 0u;
   bool debugRendering = false, fLastPressed = false, escLastPressed = false;
@@ -90,9 +93,9 @@ int main(int argc, char* argv[]) {
     camera.render();
 
     // Input - controls
-    float cameraSpeed = 40.f * deltaTime;
+    float cameraSpeed = defaultSpeed * deltaTime;
     if (window.getKeyGLFW(GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-      cameraSpeed *= model.getSize() / 128.f;
+      cameraSpeed *= boostSpeedMultiplier;
     if (window.getKeyGLFW(GLFW_KEY_SPACE) == GLFW_PRESS)
       camera.mPos.y += cameraSpeed;
     if (window.getKeyGLFW(GLFW_KEY_W) == GLFW_PRESS)
