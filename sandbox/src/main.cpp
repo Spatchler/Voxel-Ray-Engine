@@ -74,8 +74,8 @@ int main(int argc, char* argv[]) {
   };
   // camera.updateViewportSize(window.getSize());
 
-  const float defaultSpeed = model.getSize() / 128.f * 80.f;
-  const float boostSpeedMultiplier = 4.f;
+  const float defaultSpeed = model.getSize() / 128.f * 20.f;
+  const float boostSpeedMultiplier = 8.f;
 
   float deltaTime, lastFrame, lastTimeFPSPrinted = 0.f;
   uint frames = 0u;

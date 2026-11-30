@@ -76,8 +76,8 @@ project "sandbox"
     }
 
     postbuildcommands {
-        "cp -r sandbox/res sandbox/bin/" .. outputdir,
-        "cp -r base/shaders sandbox/bin/" .. outputdir
+        "{COPYDIR} sandbox/res sandbox/bin/" .. outputdir,
+        "{COPYDIR} base/shaders sandbox/bin/" .. outputdir
     }
 
 project "base"
@@ -113,9 +113,5 @@ project "base"
     libdirs {
         "dependencies/libs",
         --"/usr/lib"
-    }
-
-    postbuildcommands {
-        "cp -r base/shaders base/bin/" .. outputdir,
     }
 
