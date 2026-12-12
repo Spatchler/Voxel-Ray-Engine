@@ -5,7 +5,7 @@
 ![](.github/Sponza4096Lion.png)
 Crytek sponza voxelized with a generated palette at 4096 resolution
 
-A Sparse Voxel DAG ray caster for [VMesh-CLI](https://github.com/Spatchler/VMesh-CLI) vm8 files written in C++ with OpenGL.
+A Sparse Voxel DAG ray caster for [VMesh-CLI](https://github.com/Spatchler/VMesh) vm8 files written in C++ with OpenGL.
 
 ### Dependencies:
 
