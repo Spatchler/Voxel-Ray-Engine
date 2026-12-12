@@ -65,7 +65,7 @@ namespace RTVE {
     glm::vec3 mFront, mUp, mRight, mWorldUp = {0, 0, 0};
     float mYaw, mPitch = 0.f;
 
-    float mNear = 0.1f;
+    float mNear = 1.0f;
     float mFar = 10000.f;
     float mInverseNear;
     float mInverseFrustumDepth;
