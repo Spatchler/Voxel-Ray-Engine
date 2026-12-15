@@ -1,5 +1,9 @@
 # Voxel Ray Engine
 
+![](.github/pathTracing1.png)
+
+Experimental path tracing.
+
 ![](.github/Sponza4096.png)
 ![](.github/Sponza4096View2.png)
 ![](.github/Sponza4096Lion.png)
