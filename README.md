@@ -1,5 +1,6 @@
 # Voxel Ray Engine
 
+![](.github/pathTracingDabrovikSponza.png)
 ![](.github/pathTracing1.png)
 
 Experimental path tracing.

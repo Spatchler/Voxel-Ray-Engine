@@ -20,7 +20,9 @@ GLenum glCheckError_(const char* file, int line) {
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
 
 RTVE::Camera::Camera()
-:mSkybox(NULL), mSVDAGColouredShader({"shaders/rtvShaderOldColoured.comp"}), mScreenShader({"shaders/textureShader.vert"}, {"shaders/textureShader.frag"}), mSkyboxShader({"shaders/skyboxShader.vert"}, {"shaders/skyboxShader.frag"}), mDebugShader({"shaders/debugShader.vert"}, {"shaders/debugShader.frag"}), mWorldUp(0, 1, 0), mPos(0, 0, 0), mScreenSize(512, 512) {
+:mSkybox(NULL), mSVDAGShader({"shaders/rtvShader.comp"}), mPathTracingShader({"shaders/pathTracing.comp"}), mScreenShader({"shaders/textureShader.vert"}, {"shaders/textureShader.frag"}), mSkyboxShader({"shaders/skyboxShader.vert"}, {"shaders/skyboxShader.frag"}), mDebugShader({"shaders/debugShader.vert"}, {"shaders/debugShader.frag"}), mWorldUp(0, 1, 0), mPos(0, 0, 0), mScreenSize(512, 512) {
+  mActiveShader = &mSVDAGShader;
+
   float vertices[] = {
     // positions  // texture coords
     -1.0f,  1.0f, 0.0f, 1.0f,
@@ -59,7 +61,7 @@ RTVE::Camera::Camera()
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, mScreenSize.x, mScreenSize.y, 0, GL_RGBA, GL_FLOAT, NULL);
   
-  glBindImageTexture(0, mComputeTexture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RGBA32F);
+  glBindImageTexture(0, mComputeTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RGBA32F);
 
   // Init SSBOs so they dont have to be reallocated
   // Indices buffer
@@ -68,12 +70,6 @@ RTVE::Camera::Camera()
     ScopedTimer t("Allocating indices buffer");
   glNamedBufferStorage(mSVDAGindicesSSBO, 10000000 * sizeof(uint32_t), NULL, GL_DYNAMIC_STORAGE_BIT);
   }
-  // Texture Data buffer
-  glCreateBuffers(1, &mSVDAGtextureDataSSBO);
-  // {
-  //   std::vector<TextureVoxelData> data(1, {0});
-  //   glNamedBufferData(mSVDAGtextureDataSSBO, data.size() * sizeof(TextureVoxelData), &data.at(0), GL_STATIC_DRAW);
-  // }
   // Colour Data buffer
   glCreateBuffers(1, &mSVDAGcolourDataSSBO);
   // {
@@ -93,8 +89,23 @@ void RTVE::Camera::reallocateIndicesBuffer(const size_t& pNewSize) {
   glNamedBufferStorage(mSVDAGindicesSSBO, pNewSize, NULL, GL_DYNAMIC_STORAGE_BIT);
 }
 
+void RTVE::Camera::enablePathTracing() {
+  mActiveShader = &mPathTracingShader;
+  mShaderFrameCount = 0;
+}
+
+void RTVE::Camera::disablePathTracing() {
+  mActiveShader = &mSVDAGShader;
+  mShaderFrameCount = 0;
+}
+
+void RTVE::Camera::togglePathTracing() {
+  if (mActiveShader == &mSVDAGShader) enablePathTracing();
+  else disablePathTracing();
+}
+
 void RTVE::Camera::setLightPos(const glm::vec3& pPos) {
-  mSVDAGColouredShader.setVec3("uLightPos", pPos);
+  mActiveShader->setVec3("uLightPos", pPos);
 }
 
 void RTVE::Camera::setDirection(float pYaw, float pPitch) {
@@ -126,15 +137,19 @@ glm::vec3 RTVE::Camera::getDirectionVector() {
 
 void RTVE::Camera::moveForward(float pSpeed) {
   mPos += pSpeed * mFront;
+  mShaderFrameCount = 0;
 }
 void RTVE::Camera::moveBackward(float pSpeed) {
   mPos -= pSpeed * mFront;
+  mShaderFrameCount = 0;
 }
 void RTVE::Camera::moveLeft(float pSpeed) {
   mPos -= glm::normalize(glm::cross(mFront, mUp)) * pSpeed;
+  mShaderFrameCount = 0;
 }
 void RTVE::Camera::moveRight(float pSpeed) {
   mPos += glm::normalize(glm::cross(mFront, mUp)) * pSpeed;
+  mShaderFrameCount = 0;
 }
 
 void RTVE::Camera::updateViewportSize(const glm::vec2& pSize) {
@@ -147,25 +162,30 @@ void RTVE::Camera::updateViewportSize(const glm::vec2& pSize) {
   glBindTexture(GL_TEXTURE_2D, mComputeTexture);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, mScreenSize.x, mScreenSize.y, 0, GL_RGBA, GL_FLOAT, NULL);
   
-  glBindImageTexture(0, mComputeTexture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RGBA32F);
+  glBindImageTexture(0, mComputeTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RGBA32F);
+  glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 }
 
 void RTVE::Camera::render() {
-  mSVDAGColouredShader.use();
-  mSVDAGColouredShader.setVec3("uCamPos", mPos);
-  glm::mat4 view = glm::lookAt(mPos, mPos + mFront, mUp);
-  mSVDAGColouredShader.setMat4("uProjViewInv", glm::inverse(mProjection * view));
-  mSVDAGColouredShader.setFloat("uInverseNear", mInverseNear);
-  mSVDAGColouredShader.setFloat("uInverseFrustumDepth", mInverseFrustumDepth);
-  mSVDAGColouredShader.setFloat("uFar", mFar);
-  mSVDAGColouredShader.setVec2("uHalfResolutionInv", mHalfResolutionInv);
-  mSVDAGColouredShader.setUInt("uNumOctrees", mSVDAGs.size());
-  mSVDAGColouredShader.setFloat("uTime", glfwGetTime());
+  if (mFrameFence) {
+    glClientWaitSync(mFrameFence, GL_SYNC_FLUSH_COMMANDS_BIT, UINT64_MAX);
+    glDeleteSync(mFrameFence);
+    mFrameFence = nullptr;
+  }
 
-  // Bind palette
-  // mSVDAGShader.setInt("texArray", 0);
-  // glActiveTexture(GL_TEXTURE0);
-  // glBindTexture(GL_TEXTURE_2D_ARRAY, mTexturePalette->getTexID());
+  mActiveShader->use();
+  mActiveShader->setVec3("uCamPos", mPos);
+  glm::mat4 view = glm::lookAt(mPos, mPos + mFront, mUp);
+  mActiveShader->setMat4("uProjViewInv", glm::inverse(mProjection * view));
+  mActiveShader->setFloat("uInverseNear", mInverseNear);
+  mActiveShader->setFloat("uInverseFrustumDepth", mInverseFrustumDepth);
+  mActiveShader->setFloat("uFar", mFar);
+  mActiveShader->setVec2("uHalfResolutionInv", mHalfResolutionInv);
+  mActiveShader->setUInt("uNumOctrees", mSVDAGs.size());
+  mActiveShader->setFloat("uTime", glfwGetTime());
+  mActiveShader->setUInt("uFrame", mShaderFrameCount);
+
+  ++mShaderFrameCount;
 
   // Bind SSBOs
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, mSVDAGindicesSSBO);
@@ -174,7 +194,7 @@ void RTVE::Camera::render() {
 
   // Dispatch compute
   glDispatchCompute(glm::ceil(mScreenSize.x / 30.f), glm::ceil(mScreenSize.y / 30.f), 1);
-  glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
+  glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
 
   // Bind texture
   mScreenShader.use();
@@ -196,6 +216,8 @@ void RTVE::Camera::render() {
     mSkyboxShader.setMat4("uView", glm::mat4(glm::mat3(view)));
     mSkybox->draw();
   }
+
+  mFrameFence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 }
 
 void RTVE::Camera::debugRender(Window& pWindow) {
@@ -208,11 +230,6 @@ void RTVE::Camera::debugRender(Window& pWindow) {
   for (SparseVoxelDAG* p: mSVDAGs)
     p->drawDebug(&mDebugShader);
 #endif
-}
-
-void RTVE::Camera::attachTexturePalette(TexturePalette* pPalette) {
-  mTexturePalette = pPalette;
-  glNamedBufferData(mSVDAGtextureDataSSBO, pPalette->getSize() * sizeof(TextureVoxelData), pPalette->getStart(), GL_STATIC_DRAW);
 }
 
 void RTVE::Camera::attachColourPalette(ColourPalette* pPalette) {
@@ -269,7 +286,6 @@ RTVE::Camera::~Camera() {
   glDeleteBuffers(1, &mScreenVBO);
   glDeleteBuffers(1, &mSVDAGindicesSSBO);
   glDeleteBuffers(1, &mSVDAGcolourDataSSBO);
-  glDeleteBuffers(1, &mSVDAGtextureDataSSBO);
   glDeleteBuffers(1, &mMetadataSSBO);
 }
 
@@ -281,5 +297,6 @@ void RTVE::Camera::updateVectors() {
   mFront = glm::normalize(front);
   mRight = glm::normalize(glm::cross(mFront, mWorldUp));
   mUp = glm::normalize(glm::cross(mRight, mFront));
+  mShaderFrameCount = 0;
 }
 

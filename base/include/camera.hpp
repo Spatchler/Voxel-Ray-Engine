@@ -28,6 +28,11 @@ namespace RTVE {
     Camera();
 
     void reallocateIndicesBuffer(const size_t& pNewSize);
+
+    void enablePathTracing();
+    void disablePathTracing();
+    void togglePathTracing();
+
     void setLightPos(const glm::vec3& pPos);
 
     void setDirection(float pYaw, float pPitch);
@@ -47,7 +52,6 @@ namespace RTVE {
     void render();
     void debugRender(Window& pWindow);
     
-    void attachTexturePalette(TexturePalette* pPalette);
     void attachColourPalette(ColourPalette* pPalette);
     void attach(SparseVoxelDAG* pSVDAG);
     void detach(SparseVoxelDAG* pSVDAG);
@@ -59,6 +63,7 @@ namespace RTVE {
     ~Camera();
 
     glm::vec3 mPos;
+    uint mShaderFrameCount {};
   private:
     void updateVectors();
 
@@ -77,18 +82,21 @@ namespace RTVE {
     std::vector<SparseVoxelDAG*> mSVDAGs;
     std::vector<Metadata> mSVDAGMetadata;
 
-    TexturePalette* mTexturePalette;
     ColourPalette* mColourPalette;
     Skybox* mSkybox;
 
-    ComputeShader mSVDAGColouredShader;
+    GLsync mFrameFence {nullptr};
+
+    ComputeShader mSVDAGShader, mPathTracingShader;
+    ComputeShader* mActiveShader;
+
     Shader mScreenShader, mSkyboxShader;
     uint mComputeTexture;
     uint mScreenVAO, mScreenVBO;
     uint mIndicesBufferSize = 0, mMetadataBufferSize = 0, mColourDataBufferSize = 0;
     uint64_t mIndicesBufferSizeBytes = 0;
     uint mColourDataBufferSizeBytes = 0, mMetadataBufferSizeBytes = 0;
-    uint mSVDAGindicesSSBO, mSVDAGtextureDataSSBO, mSVDAGcolourDataSSBO, mMetadataSSBO;
+    uint mSVDAGindicesSSBO, mSVDAGcolourDataSSBO, mMetadataSSBO;
 #ifdef _DEBUG
     Shader mDebugShader;
 #endif

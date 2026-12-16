@@ -74,12 +74,12 @@ int main(int argc, char* argv[]) {
   };
   // camera.updateViewportSize(window.getSize());
 
-  const float defaultSpeed = model.getSize() / 128.f * 20.f;
+  const float defaultSpeed = model.getSize() / 128.f * 10.f;
   const float boostSpeedMultiplier = 8.f;
 
   float deltaTime, lastFrame, lastTimeFPSPrinted = 0.f;
   uint frames = 0u;
-  bool debugRendering = false, fLastPressed = false, escLastPressed = false;
+  bool debugRendering = false, fLastPressed = false, escLastPressed = false, uLastPressed = false;
   while (!window.shouldWindowClose()) {
     float currentFrame = window.getTime();
     deltaTime = currentFrame - lastFrame;
@@ -96,8 +96,10 @@ int main(int argc, char* argv[]) {
     float cameraSpeed = defaultSpeed * deltaTime;
     if (window.getKeyGLFW(GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
       cameraSpeed *= boostSpeedMultiplier;
-    if (window.getKeyGLFW(GLFW_KEY_SPACE) == GLFW_PRESS)
+    if (window.getKeyGLFW(GLFW_KEY_SPACE) == GLFW_PRESS) {
       camera.mPos.y += cameraSpeed;
+      camera.mShaderFrameCount = 0;
+    }
     if (window.getKeyGLFW(GLFW_KEY_W) == GLFW_PRESS)
       camera.moveForward(cameraSpeed);
     if (window.getKeyGLFW(GLFW_KEY_S) == GLFW_PRESS)
@@ -107,8 +109,12 @@ int main(int argc, char* argv[]) {
     if (window.getKeyGLFW(GLFW_KEY_D) == GLFW_PRESS)
       camera.moveRight(cameraSpeed);
 
-    if (window.getKeyGLFW(GLFW_KEY_U) == GLFW_PRESS)
-      camera.setLightPos(camera.mPos);
+    if (window.getKeyGLFW(GLFW_KEY_U) == GLFW_PRESS && !uLastPressed) {
+      uLastPressed = true;
+      camera.togglePathTracing();
+    }
+    else if (window.getKeyGLFW(GLFW_KEY_U) == GLFW_RELEASE)
+      uLastPressed = false;
 
     if (window.getKeyGLFW(GLFW_KEY_F) == GLFW_PRESS && !fLastPressed) {
       fLastPressed = true;

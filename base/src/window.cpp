@@ -45,7 +45,7 @@ void RTVE::Window::init(const char* pTitle) {
   glfwMakeContextCurrent(mWindow);
 
   // Enable VSYNC by default
-  glfwSwapInterval(-1);
+  glfwSwapInterval(1);
 
   // GLFW callbacks
   glfwSetFramebufferSizeCallback(mWindow, RTVE::GLFWframebufferSizeCallback);
