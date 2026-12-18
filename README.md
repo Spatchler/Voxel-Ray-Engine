@@ -1,7 +1,8 @@
 # Voxel Ray Engine
 
-![](.github/pathTracingDabrovikSponza.png)
-![](.github/pathTracing1.png)
+![](.github/pathTracingSanMiguel1.png)
+![](.github/pathTracingSponzaLowerFloorLight.png)
+![](.github/pathTracingSponzaUpperFloor1.png)
 
 Experimental path tracing.
 
