@@ -67,13 +67,13 @@ namespace RTVE {
   private:
     void updateVectors();
 
-    glm::vec3 mFront, mUp, mRight, mWorldUp = {0, 0, 0};
-    float mYaw, mPitch = 0.f;
+    glm::vec3 mFront, mUp, mRight, mWorldUp {0, 0, 0};
+    float mYaw {0.f}, mPitch {0.f};
 
-    float mNear = 1.0f;
-    float mFar = 10000.f;
-    float mInverseNear;
-    float mInverseFrustumDepth;
+    const float mNear {1.f};
+    const float mFar {10000.f};
+    const float mInverseNear {1.f/mNear};
+    const float mInverseFrustumDepth {1.f/(1.f/mFar - mInverseNear)};
     glm::vec2 mHalfResolutionInv;
     glm::mat4 mProjection;
 
@@ -90,12 +90,14 @@ namespace RTVE {
     ComputeShader mSVDAGShader, mPathTracingShader;
     ComputeShader* mActiveShader;
 
+    Shader mLightSourceShader;
+
     Shader mScreenShader, mSkyboxShader;
     uint mComputeTexture;
     uint mScreenVAO, mScreenVBO;
-    uint mIndicesBufferSize = 0, mMetadataBufferSize = 0, mColourDataBufferSize = 0;
-    uint64_t mIndicesBufferSizeBytes = 0;
-    uint mColourDataBufferSizeBytes = 0, mMetadataBufferSizeBytes = 0;
+    uint mIndicesBufferSize {0u}, mMetadataBufferSize {0u}, mColourDataBufferSize {0u};
+    uint64_t mIndicesBufferSizeBytes {0u};
+    uint mColourDataBufferSizeBytes {0u}, mMetadataBufferSizeBytes {0u};
     uint mSVDAGindicesSSBO, mSVDAGcolourDataSSBO, mMetadataSSBO;
 #ifdef _DEBUG
     Shader mDebugShader;

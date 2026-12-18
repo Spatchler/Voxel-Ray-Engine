@@ -23,6 +23,20 @@ RTVE::Camera::Camera()
 :mSkybox(NULL), mSVDAGShader({"shaders/rtvShader.comp"}), mPathTracingShader({"shaders/pathTracing.comp"}), mScreenShader({"shaders/textureShader.vert"}, {"shaders/textureShader.frag"}), mSkyboxShader({"shaders/skyboxShader.vert"}, {"shaders/skyboxShader.frag"}), mDebugShader({"shaders/debugShader.vert"}, {"shaders/debugShader.frag"}), mWorldUp(0, 1, 0), mPos(0, 0, 0), mScreenSize(512, 512) {
   mActiveShader = &mSVDAGShader;
 
+  mSkyboxShader.setInt("skybox", 0);
+  mScreenShader.setInt("tex", 0);
+
+  mSVDAGShader.setFloat("uInverseNear", mInverseNear);
+  mPathTracingShader.setFloat("uInverseNear", mInverseNear);
+
+  mSVDAGShader.setFloat("uInverseFrustumDepth", mInverseFrustumDepth);
+  mPathTracingShader.setFloat("uInverseFrustumDepth", mInverseFrustumDepth);
+
+  mSVDAGShader.setFloat("uFar", mFar);
+  mPathTracingShader.setFloat("uFar", mFar);
+
+  setLightPos({0.f, 0.f, 0.f});
+
   float vertices[] = {
     // positions  // texture coords
     -1.0f,  1.0f, 0.0f, 1.0f,
@@ -48,9 +62,6 @@ RTVE::Camera::Camera()
 
   glBindVertexArray(0);
 
-  mInverseNear = 1.f/mNear;
-  mInverseFrustumDepth = 1.f/(1.f/mFar - mInverseNear);
-
   // Create compute shader texture
   glGenTextures(1, &mComputeTexture);
   glActiveTexture(GL_TEXTURE0);
@@ -67,7 +78,7 @@ RTVE::Camera::Camera()
   // Indices buffer
   glCreateBuffers(1, &mSVDAGindicesSSBO);
   {
-    ScopedTimer t("Allocating indices buffer");
+    ScopedTimer t {"Allocating indices buffer"};
   glNamedBufferStorage(mSVDAGindicesSSBO, 10000000 * sizeof(uint32_t), NULL, GL_DYNAMIC_STORAGE_BIT);
   }
   // Colour Data buffer
@@ -105,7 +116,9 @@ void RTVE::Camera::togglePathTracing() {
 }
 
 void RTVE::Camera::setLightPos(const glm::vec3& pPos) {
-  mActiveShader->setVec3("uLightPos", pPos);
+  mSVDAGShader.setVec3("uLightPos", pPos);
+  mPathTracingShader.setVec3("uLightPos", pPos);
+  mShaderFrameCount = 0;
 }
 
 void RTVE::Camera::setDirection(float pYaw, float pPitch) {
@@ -164,6 +177,11 @@ void RTVE::Camera::updateViewportSize(const glm::vec2& pSize) {
   
   glBindImageTexture(0, mComputeTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RGBA32F);
   glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
+
+  mSVDAGShader.setVec2("uHalfResolutionInv", mHalfResolutionInv);
+  mPathTracingShader.setVec2("uHalfResolutionInv", mHalfResolutionInv);
+
+  mShaderFrameCount = 0;
 }
 
 void RTVE::Camera::render() {
@@ -173,16 +191,17 @@ void RTVE::Camera::render() {
     mFrameFence = nullptr;
   }
 
+  // geometry rendering
+
+  // mLightSourceShader.use();
+  // mLightSourceShader.setMat4();
+
+  // ==================
+
   mActiveShader->use();
   mActiveShader->setVec3("uCamPos", mPos);
   glm::mat4 view = glm::lookAt(mPos, mPos + mFront, mUp);
   mActiveShader->setMat4("uProjViewInv", glm::inverse(mProjection * view));
-  mActiveShader->setFloat("uInverseNear", mInverseNear);
-  mActiveShader->setFloat("uInverseFrustumDepth", mInverseFrustumDepth);
-  mActiveShader->setFloat("uFar", mFar);
-  mActiveShader->setVec2("uHalfResolutionInv", mHalfResolutionInv);
-  mActiveShader->setUInt("uNumOctrees", mSVDAGs.size());
-  mActiveShader->setFloat("uTime", glfwGetTime());
   mActiveShader->setUInt("uFrame", mShaderFrameCount);
 
   ++mShaderFrameCount;
@@ -198,7 +217,6 @@ void RTVE::Camera::render() {
 
   // Bind texture
   mScreenShader.use();
-  mScreenShader.setInt("tex", 0);
   mScreenShader.setVec2("uScreenSize", mScreenSize);
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, mComputeTexture);
@@ -208,10 +226,9 @@ void RTVE::Camera::render() {
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   glBindVertexArray(0);
 
-  // Render skybox
+  // Render skybox last
   if (mSkybox) {
     mSkyboxShader.use();
-    mSkyboxShader.setInt("skybox", 0);
     mSkyboxShader.setMat4("uProjection", mProjection);
     mSkyboxShader.setMat4("uView", glm::mat4(glm::mat3(view)));
     mSkybox->draw();
@@ -255,7 +272,9 @@ void RTVE::Camera::attach(SparseVoxelDAG* pSVDAG) {
   mIndicesBufferSize += pSVDAG->mIndices.size();
   mMetadataBufferSizeBytes += sizeof(Metadata);
 
-  mSVDAGs.push_back(pSVDAG); // Push back at the end so num octrees uniform only changes after data is ready
+  mSVDAGs.emplace_back(pSVDAG);
+  mSVDAGShader.setUInt("uNumOctrees", mSVDAGs.size());
+  mPathTracingShader.setUInt("uNumOctrees", mSVDAGs.size());
 }
 
 void RTVE::Camera::detach(SparseVoxelDAG* pSVDAG) {

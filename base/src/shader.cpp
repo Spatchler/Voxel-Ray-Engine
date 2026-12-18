@@ -113,68 +113,55 @@ void RTVE::Shader::printBufferOffsets() {
 // ------------------------------------------------------------------------
 
 void RTVE::Shader::setBool(const std::string& name, bool value) const {
-  use();
-  glUniform1i(glGetUniformLocation(mID, name.c_str()), (int)value);
+  glProgramUniform1i(mID, glGetUniformLocation(mID, name.c_str()), (int)value);
 }
 void RTVE::Shader::setInt(const std::string& name, int value) const {
-  use();
-  glUniform1i(glGetUniformLocation(mID, name.c_str()), value);
+  glProgramUniform1i(mID, glGetUniformLocation(mID, name.c_str()), value);
 }
 void RTVE::Shader::setUInt(const std::string& name, uint value) const {
-  use();
-  glUniform1ui(glGetUniformLocation(mID, name.c_str()), value);
+  glProgramUniform1ui(mID, glGetUniformLocation(mID, name.c_str()), value);
 }
 void RTVE::Shader::setFloat(const std::string& name, float value) const {
-  use();
-  glUniform1f(glGetUniformLocation(mID, name.c_str()), value);
+  glProgramUniform1f(mID, glGetUniformLocation(mID, name.c_str()), value);
 }
 
 // ------------------------------------------------------------------------
 
 void RTVE::Shader::setVec2(const std::string& name, const glm::vec2& value) const {
-  use();
-  glUniform2fv(glGetUniformLocation(mID, name.c_str()), 1, &value[0]); 
+  glProgramUniform2fv(mID, glGetUniformLocation(mID, name.c_str()), 1, &value[0]); 
 }
 void RTVE::Shader::setVec2(const std::string& name, float x, float y) const {
-  use();
-  glUniform2f(glGetUniformLocation(mID, name.c_str()), x, y); 
+  glProgramUniform2f(mID, glGetUniformLocation(mID, name.c_str()), x, y); 
 }
 
 // ------------------------------------------------------------------------
 
 void RTVE::Shader::setVec3(const std::string& name, const glm::vec3& value) const {
-  use();
-  glUniform3fv(glGetUniformLocation(mID, name.c_str()), 1, &value[0]); 
+  glProgramUniform3fv(mID, glGetUniformLocation(mID, name.c_str()), 1, &value[0]); 
 }
 void RTVE::Shader::setVec3(const std::string& name, float x, float y, float z) const {
-  use();
-  glUniform3f(glGetUniformLocation(mID, name.c_str()), x, y, z); 
+  glProgramUniform3f(mID, glGetUniformLocation(mID, name.c_str()), x, y, z); 
 }
 
 // ------------------------------------------------------------------------
 
 void RTVE::Shader::setVec4(const std::string& name, const glm::vec4& value) const {
-  use();
-  glUniform4fv(glGetUniformLocation(mID, name.c_str()), 1, &value[0]); 
+  glProgramUniform4fv(mID, glGetUniformLocation(mID, name.c_str()), 1, &value[0]); 
 }
 void RTVE::Shader::setVec4(const std::string& name, float x, float y, float z, float w) const {
-  use();
-  glUniform4f(glGetUniformLocation(mID, name.c_str()), x, y, z, w); 
+  glProgramUniform4f(mID, glGetUniformLocation(mID, name.c_str()), x, y, z, w); 
 }
 
 // ------------------------------------------------------------------------
 
 void RTVE::Shader::setMat2(const std::string& name, const glm::mat2& mat) const { 
-  use();
-  glUniformMatrix2fv(glGetUniformLocation(mID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
+  glProgramUniformMatrix2fv(mID, glGetUniformLocation(mID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
 void RTVE::Shader::setMat3(const std::string& name, const glm::mat3& mat) const {
-  use();
-  glUniformMatrix3fv(glGetUniformLocation(mID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
+  glProgramUniformMatrix3fv(mID, glGetUniformLocation(mID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
 void RTVE::Shader::setMat4(const std::string& name, const glm::mat4& mat) const {
-  use();
-  glUniformMatrix4fv(glGetUniformLocation(mID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
+  glProgramUniformMatrix4fv(mID, glGetUniformLocation(mID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
 
 // ------------------------------------------------------------------------
