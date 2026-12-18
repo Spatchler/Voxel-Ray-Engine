@@ -53,6 +53,10 @@ namespace RTVE {
     ColourPalette(std::vector<ColourVoxelData> pData);
     ColourPalette(const std::string& pPath);
 
+    void addColour(const ColourVoxelData& a) {
+      mData.emplace_back(a);
+    }
+
     constexpr uint getSize() {
       return mData.size();
     }

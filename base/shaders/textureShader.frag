@@ -8,10 +8,17 @@ uniform vec2 uScreenSize;
 
 const int blurSize = 20;
 
+// Simple ACES filmic tone mapping in your display shader
+// This function is made by AI
+vec3 aces(vec3 x) {
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
 void main() {
     vec4 texCol = texture(tex, TexCoords);
     // Gamma correction
-    // texCol.rgb = pow(texCol.rgb, vec3(1.0/2.2));
+    texCol.rgb = aces(texCol.rgb);
+    texCol.rgb = pow(texCol.rgb, vec3(1.0/2.2));
     gl_FragDepth = texCol.a;
     FragColor = vec4(texCol.rgb, 1.0);
 

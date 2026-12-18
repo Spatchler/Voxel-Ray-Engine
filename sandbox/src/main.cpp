@@ -38,6 +38,7 @@ int main(int argc, char* argv[]) {
 
   VMesh::VoxelGrid* voxelGrid{ nullptr };
   RTVE::SparseVoxelDAG* octree{ nullptr };
+
   // if (dataFmt == "vm8") {
   //   octree = new RTVE::SparseVoxelDAG(modelPath);
   //   camera.resizeIndicesBuffer(octree->mIndices.size() * 8 * sizeof(uint32_t));
@@ -53,7 +54,8 @@ int main(int argc, char* argv[]) {
 
   glm::vec2 lastMousePos;
 
-  window.mouseCallback = [&camera, &lastMousePos](glm::vec2 pOffset) {
+  window.mouseCallback = [&camera, &lastMousePos, &window](glm::vec2 pOffset) {
+    if (!window.isCursorCaptured()) return;
     glm::vec2 offset(pOffset.x - lastMousePos.x, lastMousePos.y - pOffset.y);
     lastMousePos = pOffset;
     
@@ -88,8 +90,7 @@ int main(int argc, char* argv[]) {
     window.pollEvents();
     window.clear();
 
-    if (debugRendering)
-      camera.debugRender(window);
+    if (debugRendering) camera.debugRender(window);
     camera.render();
 
     // Input - controls
@@ -118,7 +119,8 @@ int main(int argc, char* argv[]) {
 
     if (window.getKeyGLFW(GLFW_KEY_F) == GLFW_PRESS && !fLastPressed) {
       fLastPressed = true;
-      debugRendering = !debugRendering;
+      camera.setLightPos(camera.mPos);
+      // debugRendering = !debugRendering;
     }
     else if (window.getKeyGLFW(GLFW_KEY_F) == GLFW_RELEASE)
       fLastPressed = false;

@@ -66,7 +66,7 @@ RTVE::ColourPalette::ColourPalette(const std::string& pPath) {
     std::string componentStr;
     for (uint i = 0; i < 3; ++i) {
       std::getline(s, componentStr, ' ');
-      c.color[i] = std::stoi(componentStr) / 255.f;
+      c.color[i] = std::pow(std::stoi(componentStr) / 255.f, 2.2f);
     }
   }
   if (count != numColours) throw std::overflow_error("Palette file invalid number of colours");

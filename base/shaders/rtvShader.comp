@@ -39,7 +39,6 @@ uniform float uInverseFrustumDepth;
 uniform float uFar;
 uniform vec2 uHalfResolutionInv;
 uniform uint uNumOctrees;
-uniform float uTime;
 uniform vec3 uLightPos;
 
 uniform uint uFrame;
@@ -65,6 +64,7 @@ void main() {
 
   vec4 outCol = {0.1f, 0.1f, 0.1f, smallestDepth};
   float brightness;
+  // vec3 ambientLightDir = normalize(uLightPos);
   vec3 ambientLightDir = {0.5, 0.1, 0.76};
 
   float smallestLinearDepth = uFar;
@@ -79,7 +79,7 @@ void main() {
     HitInfo hitInfo = traverse(bMetadata[i].indicesIndex, bMetadata[i].midpoint, bMetadata[i].size, ray, smallestLinearDepth);
 
     VoxelData v = bData[hitInfo.index - 1];
-    outCol = v.color;
+    outCol.rgb = v.color.rgb;
     outCol.a = ((1/hitInfo.depth) - uInverseNear) * uInverseFrustumDepth;
     brightness = 0.5 + (dot(ambientLightDir, hitInfo.normal) + 1) / 4;
   }
