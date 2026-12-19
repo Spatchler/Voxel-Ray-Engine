@@ -11,9 +11,11 @@ Experimental path tracing.
 ![](.github/Sponza4096Lion.png)
 Crytek sponza voxelized with a generated palette at 4096 resolution
 
+![](.github/debugRendering.png)
+
 A Sparse Voxel DAG ray caster for [VMesh-CLI](https://github.com/Spatchler/VMesh) vm8 files written in C++ with OpenGL.
 
-### Dependencies:
+## Dependencies:
 
 - glfw
 - glm
@@ -29,17 +31,7 @@ Clone VMesh and copy everything from 'include' to 'dependencies/include/VMesh'
 
 Please create an issue if you have trouble with anything.
 
-### Build:
+## Build:
 
 `premake5 gmake && make`
 
-![](.github/debugRendering.png)
-
-### Some more screenshots:
-
-Crytek sponza voxelized using the duel palette from lospec at 512 resolution
-![](.github/SponzaDuel.png)
-![](.github/SponzaDuel2.png)
-
-Crytek sponza voxelized using the journey palette from lospec at 512 resolution
-![](.github/SponzaJourney.png)
