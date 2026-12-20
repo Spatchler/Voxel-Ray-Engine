@@ -51,6 +51,7 @@ namespace RTVE {
     void moveUp(float pSpeed);
     void moveDown(float pSpeed);
 
+    void updateMovement(const glm::vec3& pDir, float pSpeed, float pDeltaTime);
     void updateSmoothMovement(const glm::vec3& pDir, float pSpeed, float pDeltaTime);
 
     void updateViewportSize(const glm::vec2& pSize);

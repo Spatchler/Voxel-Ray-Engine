@@ -157,11 +157,11 @@ void RTVE::Camera::moveBackward(float pSpeed) {
   mShaderFrameCount = 0;
 }
 void RTVE::Camera::moveLeft(float pSpeed) {
-  mPos -= glm::normalize(glm::cross(mFront, mUp)) * pSpeed;
+  mPos -= mRight * pSpeed;
   mShaderFrameCount = 0;
 }
 void RTVE::Camera::moveRight(float pSpeed) {
-  mPos += glm::normalize(glm::cross(mFront, mUp)) * pSpeed;
+  mPos += mRight * pSpeed;
   mShaderFrameCount = 0;
 }
 void RTVE::Camera::moveUp(float pSpeed) {
@@ -172,13 +172,23 @@ void RTVE::Camera::moveDown(float pSpeed) {
   moveUp(-pSpeed);
 }
 
+void RTVE::Camera::updateMovement(const glm::vec3& pDir, float pSpeed, float pDeltaTime) {
+  if (pDir.x != 0 || pDir.y != 0 || pDir.z != 0) {
+    glm::vec3 dir {glm::normalize((mFront * pDir.z) + (mRight * pDir.x) + (mWorldUp * pDir.y))};
+    mPos += dir * pSpeed * pDeltaTime;
+    mShaderFrameCount = 0;
+  }
+}
+
 void RTVE::Camera::updateSmoothMovement(const glm::vec3& pDir, float pSpeed, float pDeltaTime) {
   if (pDir.x != 0 || pDir.y != 0 || pDir.z != 0) {
     glm::vec3 dir {glm::normalize((mFront * pDir.z) + (mRight * pDir.x) + (mWorldUp * pDir.y))};
     mTargetPos += dir * pSpeed * pDeltaTime;
   }
-  mPos = glm::mix(mPos, mTargetPos, 1.f - std::exp(-mAcceleration * pDeltaTime));
-  mShaderFrameCount = 0;
+  float t {1.f - std::exp(-mAcceleration * pDeltaTime)};
+  mPos = glm::mix(mPos, mTargetPos, t);
+  if (glm::floor(mPos * 100.f) == glm::floor(mTargetPos * 100.f)) mPos = mTargetPos;
+  else mShaderFrameCount = 0;
 }
 
 void RTVE::Camera::updateViewportSize(const glm::vec2& pSize) {
