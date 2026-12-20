@@ -15,7 +15,7 @@ namespace RTVE {
     uint32_t index;
   };
 
-  #pragma pack(1)
+  #pragma pack(1) // This should pack fine with no padding without this pragma
   struct Metadata {
     uint32_t indicesIndex, midpoint, size, paletteIndex;
     glm::tvec3<float> translation;
@@ -41,11 +41,17 @@ namespace RTVE {
     float getYaw();
     float getPitch();
     glm::vec3 getDirectionVector();
+    void setPos(const glm::vec3& pPos) { mPos = pPos; }
+    glm::vec3 getPos() { return mPos; }
 
     void moveForward(float pSpeed);
     void moveBackward(float pSpeed);
     void moveLeft(float pSpeed);
     void moveRight(float pSpeed);
+    void moveUp(float pSpeed);
+    void moveDown(float pSpeed);
+
+    void updateSmoothMovement(const glm::vec3& pDir, float pSpeed, float pDeltaTime);
 
     void updateViewportSize(const glm::vec2& pSize);
 
@@ -61,10 +67,11 @@ namespace RTVE {
     void detachSkybox();
 
     ~Camera();
-
-    glm::vec3 mPos;
-    uint mShaderFrameCount {};
   private:
+    uint mShaderFrameCount {};
+    glm::vec3 mPos {}, mMoveDir {}, mTargetPos {};
+    const float mAcceleration {8.f};
+
     void updateVectors();
 
     glm::vec3 mFront, mUp, mRight, mWorldUp {0, 0, 0};

@@ -4,10 +4,10 @@
 
 int main(int argc, char* argv[]) {
   if (argc < 3) throw std::invalid_argument("Need to pass <voxel data format(vm8, vm64, vmu, vmc)> <data path with no extension; should be same for palette and voxel data>");
-  std::string dataFmt = argv[1];
+  std::string dataFmt {argv[1]};
   if (dataFmt != "vm8" && dataFmt != "vm64" && dataFmt != "vmu" && dataFmt != "vmc") throw std::invalid_argument("Voxel data format arg needs to be one of (vm8, vm64, vmu, vmc)");
-  RTVE::Window& window = RTVE::Window::get();
-  window.init("RTVE Demo");
+  RTVE::Window& window {RTVE::Window::get()};
+  window.setTitle("RTVE Demo");
   window.captureCursor();
   window.setClearColor(glm::vec4(0.1f, 0.1f, 0.1f, 0.f));
 
@@ -21,9 +21,9 @@ int main(int argc, char* argv[]) {
                         RTVE::Path("res/skybox/back.jpeg")    });
   camera.attachSkybox(&skybox);
 
-  std::string palettePath = argv[2];
+  std::string palettePath {argv[2]};
   palettePath.append(".pal");
-  std::string modelPath = argv[2];
+  std::string modelPath {argv[2]};
   modelPath.append(".");
   modelPath.append(argv[1]);
   RTVE::ColourPalette palette(palettePath);
@@ -49,10 +49,12 @@ int main(int argc, char* argv[]) {
   //   camera.attach(voxelGrid);
   // }
 
-  camera.mPos = glm::vec3(0, 0, 0);
+  camera.setPos({0,0,0});
   camera.setDirection(0, 0);
 
-  glm::vec2 lastMousePos;
+  glm::vec2 lastMousePos {};
+
+  float cameraSpeed {15.f};
 
   window.mouseCallback = [&camera, &lastMousePos, &window](glm::vec2 pOffset) {
     if (!window.isCursorCaptured()) return;
@@ -66,22 +68,19 @@ int main(int argc, char* argv[]) {
     if (pitch > 89.0f) pitch = 89.f;
     else if (pitch < -89.0f) pitch = -89.f;
     camera.setDirection(camera.getYaw() + offset.x, pitch);
-
-    // std::println("Camera yaw: {}, pitch: {}", camera.getYaw(), camera.getPitch());
-    // std::println("Camera direction: {}, {}, {}", camera.getDirectionVector().x, camera.getDirectionVector().y, camera.getDirectionVector().z);
-    // std::println("Camera position: {}, {}, {}", camera.mPos.x, camera.mPos.y, camera.mPos.z);
   };
   window.framebufferSizeCallback = [&camera](glm::vec2 pSize) {
     camera.updateViewportSize(pSize);
   };
-  // camera.updateViewportSize(window.getSize());
+  window.scrollCallback = [&cameraSpeed](double pOffset) {
+    cameraSpeed += pOffset * 100.f;
+    cameraSpeed = std::max(15.f, cameraSpeed);
+  };
 
-  const float defaultSpeed = model.getSize() / 128.f * 10.f;
-  const float boostSpeedMultiplier = 8.f;
-
-  float deltaTime, lastFrame, lastTimeFPSPrinted = 0.f;
-  uint frames = 0u;
-  bool debugRendering = false, fLastPressed = false, escLastPressed = false, uLastPressed = false;
+  float deltaTime {}, lastFrame {}, lastTimeFPSPrinted {0.f};
+  uint frames {0u};
+  bool debugRendering {false}, fLastPressed {false}, escLastPressed {false}, uLastPressed {false};
+  float cameraAcceleration {0.f};
   while (!window.shouldWindowClose()) {
     float currentFrame = window.getTime();
     deltaTime = currentFrame - lastFrame;
@@ -94,21 +93,16 @@ int main(int argc, char* argv[]) {
     camera.render();
 
     // Input - controls
-    float cameraSpeed = defaultSpeed * deltaTime;
-    if (window.getKeyGLFW(GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-      cameraSpeed *= boostSpeedMultiplier;
-    if (window.getKeyGLFW(GLFW_KEY_SPACE) == GLFW_PRESS) {
-      camera.mPos.y += cameraSpeed;
-      camera.mShaderFrameCount = 0;
-    }
-    if (window.getKeyGLFW(GLFW_KEY_W) == GLFW_PRESS)
-      camera.moveForward(cameraSpeed);
-    if (window.getKeyGLFW(GLFW_KEY_S) == GLFW_PRESS)
-      camera.moveBackward(cameraSpeed);
-    if (window.getKeyGLFW(GLFW_KEY_A) == GLFW_PRESS)
-      camera.moveLeft(cameraSpeed);
-    if (window.getKeyGLFW(GLFW_KEY_D) == GLFW_PRESS)
-      camera.moveRight(cameraSpeed);
+    float camSpeed {cameraSpeed};
+    if (window.getKeyGLFW(GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) camSpeed *= 8.f;
+
+    glm::vec3 cameraMoveDir {};
+    if (window.getKeyGLFW(GLFW_KEY_SPACE) == GLFW_PRESS) cameraMoveDir.y = 1;
+    if (window.getKeyGLFW(GLFW_KEY_W) == GLFW_PRESS) cameraMoveDir.z += 1;
+    if (window.getKeyGLFW(GLFW_KEY_S) == GLFW_PRESS) cameraMoveDir.z -= 1;
+    if (window.getKeyGLFW(GLFW_KEY_A) == GLFW_PRESS) cameraMoveDir.x -= 1;
+    if (window.getKeyGLFW(GLFW_KEY_D) == GLFW_PRESS) cameraMoveDir.x += 1;
+    camera.updateSmoothMovement(cameraMoveDir, camSpeed, deltaTime);
 
     if (window.getKeyGLFW(GLFW_KEY_U) == GLFW_PRESS && !uLastPressed) {
       uLastPressed = true;
@@ -119,7 +113,7 @@ int main(int argc, char* argv[]) {
 
     if (window.getKeyGLFW(GLFW_KEY_F) == GLFW_PRESS && !fLastPressed) {
       fLastPressed = true;
-      camera.setLightPos(camera.mPos);
+      camera.setLightPos(camera.getPos());
       // debugRendering = !debugRendering;
     }
     else if (window.getKeyGLFW(GLFW_KEY_F) == GLFW_RELEASE)

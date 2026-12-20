@@ -164,6 +164,22 @@ void RTVE::Camera::moveRight(float pSpeed) {
   mPos += glm::normalize(glm::cross(mFront, mUp)) * pSpeed;
   mShaderFrameCount = 0;
 }
+void RTVE::Camera::moveUp(float pSpeed) {
+  mPos.y += pSpeed;
+  mShaderFrameCount = 0;
+}
+void RTVE::Camera::moveDown(float pSpeed) {
+  moveUp(-pSpeed);
+}
+
+void RTVE::Camera::updateSmoothMovement(const glm::vec3& pDir, float pSpeed, float pDeltaTime) {
+  if (pDir.x != 0 || pDir.y != 0 || pDir.z != 0) {
+    glm::vec3 dir {glm::normalize((mFront * pDir.z) + (mRight * pDir.x) + (mWorldUp * pDir.y))};
+    mTargetPos += dir * pSpeed * pDeltaTime;
+  }
+  mPos = glm::mix(mPos, mTargetPos, 1.f - std::exp(-mAcceleration * pDeltaTime));
+  mShaderFrameCount = 0;
+}
 
 void RTVE::Camera::updateViewportSize(const glm::vec2& pSize) {
   mScreenSize = pSize;

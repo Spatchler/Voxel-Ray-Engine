@@ -1,16 +1,6 @@
 #include "window.hpp"
 
-RTVE::Window RTVE::Window::sInstance;
-
-void RTVE::GLFWframebufferSizeCallback(GLFWwindow* pWindow, int pWidth, int pHeight) {
-  RTVE::Window::get().setViewportSize(glm::vec2(pWidth, pHeight));
-}
-
-void RTVE::GLFWmouseCallback(GLFWwindow* pWindow, double pX, double pY) {
-  RTVE::Window::get().mouseCallback(glm::vec2(pX, pY));
-}
-
-void RTVE::Window::init(const char* pTitle) {
+RTVE::Window::Window() {
   // GLFW Init and configure
   // if (std::getenv("RENDERDOC") != nullptr) {
     // std::println("Detected renderdoc using GLFW_PLATFORM=GLFW_PLATFORM_X11 and GLFW_CONTEXT_CREATION_API=GLFW_EGL_CONTEXT_API");
@@ -37,7 +27,7 @@ void RTVE::Window::init(const char* pTitle) {
   // GLFW Window creation
   mSize.x = 720;
   mSize.y = 720;
-  mWindow = glfwCreateWindow(mSize.x, mSize.y, pTitle, NULL, NULL);
+  mWindow = glfwCreateWindow(mSize.x, mSize.y, "RTVE Engine Window", NULL, NULL);
   if (mWindow == NULL) {
     glfwTerminate();
     throw std::runtime_error("Failed to create GLFW window");
@@ -48,9 +38,9 @@ void RTVE::Window::init(const char* pTitle) {
   glfwSwapInterval(1);
 
   // GLFW callbacks
-  glfwSetFramebufferSizeCallback(mWindow, RTVE::GLFWframebufferSizeCallback);
-  glfwSetCursorPosCallback(mWindow, RTVE::GLFWmouseCallback);
-  // glfwSetScrollCallback(mWindow, GLFWscrollCallback);
+  glfwSetFramebufferSizeCallback(mWindow, GLFWframebufferSizeCallback);
+  glfwSetCursorPosCallback(mWindow, GLFWmouseCallback);
+  glfwSetScrollCallback(mWindow, GLFWscrollCallback);
 
   // GLAD Load opengl function pointers
   if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -72,45 +62,9 @@ void RTVE::Window::init(const char* pTitle) {
   glLineWidth(1);
 }
 
-RTVE::Window::~Window() {
-  glfwDestroyWindow(mWindow);
-}
-
-void RTVE::Window::setClearColor(const glm::vec4& pClearColor) {
-  mClearColor = pClearColor;
-}
-
 void RTVE::Window::clear() {
   glClearColor(mClearColor.x, mClearColor.y, mClearColor.z, mClearColor.w);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-}
-
-void RTVE::Window::swapBuffers() {
-  glfwSwapBuffers(mWindow);
-}
-
-void RTVE::Window::pollEvents() {
-  glfwPollEvents();
-}
-
-void RTVE::Window::captureCursor() {
-  glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-}
-
-void RTVE::Window::uncaptureCursor() {
-  glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-}
-
-bool RTVE::Window::isCursorCaptured() {
-  return glfwGetInputMode(mWindow, GLFW_CURSOR) == GLFW_CURSOR_DISABLED;
-}
-
-int RTVE::Window::getKeyGLFW(int pKey) {
-  return glfwGetKey(mWindow, pKey);
-}
-
-bool RTVE::Window::shouldWindowClose() {
-  return glfwWindowShouldClose(mWindow);
 }
 
 void RTVE::Window::setViewportSize(glm::vec2 pSize) {
@@ -123,13 +77,5 @@ void RTVE::Window::updateViewportSize() {
   int scrWidth, scrHeight;
   glfwGetFramebufferSize(mWindow, &scrWidth, &scrHeight);
   setViewportSize({scrWidth, scrHeight});
-}
-
-glm::vec2 RTVE::Window::getSize() {
-  return mSize;
-}
-
-double RTVE::Window::getTime() {
-  return glfwGetTime();
 }
 
