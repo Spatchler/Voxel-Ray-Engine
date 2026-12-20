@@ -56,7 +56,7 @@ struct Ray {
 
 vec3 getDirection();
 uint toChildIndex(vec3 pPos);
-vec3 advanceRay(vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, vec3 pNodeOrigin, uint pNodeSize, inout ivec3 pNormal, inout float pDepth);
+vec3 advanceRay(vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, vec3 pNodeOrigin, uint pNodeSize, inout vec3 pNormal, inout float pDepth);
 HitInfo traverse(uint pRootIndex, uint pMidpoint, uint pSize, Ray ray, float pAbortDepth);
 
 void main() {
@@ -119,7 +119,7 @@ uint toChildIndex(vec3 pPos) {
   return (localChildPos.x << 0) | (localChildPos.y << 1) | (localChildPos.z << 2); // Index in childIndices 0 - 7
 }
 
-vec3 advanceRay(vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, vec3 pNodeOrigin, uint pNodeSize, inout ivec3 pNormal, inout float pDepth) {
+vec3 advanceRay(vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, vec3 pNodeOrigin, uint pNodeSize, inout vec3 pNormal, inout float pDepth) {
   float planeX = pNodeOrigin.x + pNodeSize*max(0.f, sign(pDirectionInv.x));
   float tx = (planeX - pOrigin.x) * pDirectionInv.x;
 
@@ -151,7 +151,7 @@ vec3 advanceRay(vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, vec3 pNodeOri
   return pos;
 }
 
-vec3 aabbIntersection(uint pSize, vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, float pMin, float pMax, inout ivec3 pNormal, inout float pDepth) {
+vec3 aabbIntersection(uint pSize, vec3 pOrigin, vec3 pDirection, vec3 pDirectionInv, float pMin, float pMax, inout vec3 pNormal, inout float pDepth) {
   float tx1 = (pMin - pOrigin.x) * pDirectionInv.x;
   float tx2 = (pMax - pOrigin.x) * pDirectionInv.x;
 

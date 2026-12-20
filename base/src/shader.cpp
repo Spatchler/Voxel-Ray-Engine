@@ -26,7 +26,7 @@ void RTVE::Shader::load(const Path& pVertexPath, const Path& pFragPath) {
     fCode = fShaderStream.str();
   }
   catch (std::ifstream::failure& e) {
-    std::println("SHADER::FILE_NOT_SUCCESSFULLY_READ: {0}", e.what());
+    std::println("SHADER::FILE_NOT_SUCCESSFULLY_READ: {} in {} {}", e.what(), pVertexPath.string(), pFragPath.string());
   }
   const char* vShaderCode = vCode.c_str();
   const char* fShaderCode = fCode.c_str();
@@ -37,19 +37,19 @@ void RTVE::Shader::load(const Path& pVertexPath, const Path& pFragPath) {
   vert = glCreateShader(GL_VERTEX_SHADER);
   glShaderSource(vert, 1, &vShaderCode, NULL);
   glCompileShader(vert);
-  checkCompileErrors(vert, "VERTEX");
+  checkCompileErrors(vert, "VERTEX", pVertexPath.mPath);
   // Fragment
   frag = glCreateShader(GL_FRAGMENT_SHADER);
   glShaderSource(frag, 1, &fShaderCode, NULL);
   glCompileShader(frag);
-  checkCompileErrors(frag, "FRAGMENT");
+  checkCompileErrors(frag, "FRAGMENT", pFragPath.mPath);
 
   // Shader program
   mID = glCreateProgram();
   glAttachShader(mID, vert);
   glAttachShader(mID, frag);
   glLinkProgram(mID);
-  checkCompileErrors(mID, "PROGRAM");
+  checkCompileErrors(mID, "PROGRAM", pVertexPath.mPath);
   // Shader's are linked and no longer needed
   glDeleteShader(vert);
   glDeleteShader(frag);
@@ -166,21 +166,21 @@ void RTVE::Shader::setMat4(const std::string& name, const glm::mat4& mat) const 
 
 // ------------------------------------------------------------------------
 
-void RTVE::Shader::checkCompileErrors(GLuint pShader, const std::string& pType) {
+void RTVE::Shader::checkCompileErrors(GLuint pShader, const std::string& pType, const std::filesystem::path& pPath) {
   GLint success;
   GLchar infoLog[1024];
   if (pType != "PROGRAM") {
     glGetShaderiv(pShader, GL_COMPILE_STATUS, &success);
     if (!success) {
       glGetShaderInfoLog(pShader, 1024, NULL, infoLog);
-      std::println("ERROR::SHADER_COMPILATION_ERROR of type: {0}\n{1}\n -- --------------------------------------------------- -- ", pType, infoLog);
+      std::println("ERROR::SHADER_COMPILATION_ERROR in shader {} of type: {}\n{}\n -- --------------------------------------------------- -- ", pPath.string(), pType, infoLog);
     }
   }
   else {
     glGetProgramiv(pShader, GL_LINK_STATUS, &success);
     if (!success) {
       glGetProgramInfoLog(pShader, 1024, NULL, infoLog);
-      std::println("ERROR::PROGRAM_LINKING_ERROR of type: {0}\n{1}\n -- --------------------------------------------------- -- ", pType, infoLog);
+      std::println("ERROR::PROGRAM_LINKING_ERROR in shader {} of type: {}\n{}\n -- --------------------------------------------------- -- ", pPath.string(), pType, infoLog);
     }
   }
 }

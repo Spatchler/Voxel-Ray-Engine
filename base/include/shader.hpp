@@ -46,7 +46,7 @@ namespace RTVE {
     void setMat3(const std::string& name, const glm::mat3& mat) const;
     void setMat4(const std::string& name, const glm::mat4& mat) const;
   protected:
-    void checkCompileErrors(GLuint pShader, const std::string& pType);
+    void checkCompileErrors(GLuint pShader, const std::string& pType, const std::filesystem::path& pPath);
 
     GLuint mID;
   };

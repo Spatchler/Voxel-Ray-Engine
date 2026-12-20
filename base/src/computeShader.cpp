@@ -20,7 +20,7 @@ ComputeShader::ComputeShader(const Path& pPath) {
     computeCode = cShaderStream.str();
   }
   catch (std::ifstream::failure& e) {
-    std::println("ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: {0}", e.what());
+    std::println("SHADER::FILE_NOT_SUCCESSFULLY_READ: {} in {}", e.what(), pPath.string());
   }
   const char* cShaderCode = computeCode.c_str();
   // Compile
@@ -29,13 +29,13 @@ ComputeShader::ComputeShader(const Path& pPath) {
   compute = glCreateShader(GL_COMPUTE_SHADER);
   glShaderSource(compute, 1, &cShaderCode, NULL);
   glCompileShader(compute);
-  checkCompileErrors(compute, "COMPUTE");
+  checkCompileErrors(compute, "COMPUTE", pPath.mPath);
   
   // shader Program
   mID = glCreateProgram();
   glAttachShader(mID, compute);
   glLinkProgram(mID);
-  checkCompileErrors(mID, "PROGRAM");
+  checkCompileErrors(mID, "PROGRAM", pPath.mPath);
   // delete the shaders as they're linked into our program now and no longer necessary
   glDeleteShader(compute);
 }

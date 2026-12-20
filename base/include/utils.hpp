@@ -57,7 +57,7 @@ namespace RTVE {
       else mPath = std::move(pPath);
     }
 
-    std::string string() {
+    std::string string() const {
       return mPath.string();
     }
 
